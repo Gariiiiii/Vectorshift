@@ -12,7 +12,7 @@ export const TextNode = ({ id, data }) => {
         let match;
 
         while ((match = regex.exec(text)) !== null) {
-            found.add(match[1]);
+            found.add(match[1]); 
         }
         return Array.from(found);
     }, [text]);
