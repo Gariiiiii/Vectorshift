@@ -1,114 +1,72 @@
-// textNode.js
-
-import { useState, useEffect } from "react";
-import { Handle, Position } from "reactflow";
-import BaseNode from "./BaseNode";
+import { useState, useEffect, useMemo, useRef } from 'react';
+import { Position } from 'reactflow';
+import BaseNode from './BaseNode';
 
 export const TextNode = ({ id, data }) => {
-  const [currText, setCurrText] = useState(data?.text || "{{input}}");
-  const [variables, setVariables] = useState([]);
+    const [text, setText] = useState(data?.text || '{{input}}');
+    const textareaRef = useRef(null);
 
-  // Extract variable names
-  const extractVariables = (text) => {
-    const regex = /{{\s*([a-zA-Z_$][\w$]*)\s*}}/g;
-    const found = new Set();
-    let match;
+    const variables = useMemo(() => {
+        const regex = /{{\s*([a-zA-Z_$][\w$]*)\s*}}/g;
+        const found = new Set();
+        let match;
 
-    while ((match = regex.exec(text)) !== null) {
-      found.add(match[1]);
-    }
+        while ((match = regex.exec(text)) !== null) {
+            found.add(match[1]);
+        }
+        return Array.from(found);
+    }, [text]);
 
-    return Array.from(found);
-  };
+    useEffect(() => {
+        if (!textareaRef.current) return;
 
-  useEffect(() => {
-    const vars = extractVariables(currText);
-    setVariables(vars);
-  }, [currText]);
+        textareaRef.current.style.height = "auto";
+        textareaRef.current.style.height =
+            textareaRef.current.scrollHeight + "px";
+    }, [text]);
 
-  // Dynamic height & width
-  const dynamicHeight = Math.min(200 + currText.length * 0.2, 300);
-  const dynamicWidth = Math.min(200 + currText.length * 0.1, 400);
+    const baseWidth = 220;
+    const baseHeight = 140;
 
-  return (
-    // <div style={{width: 200, height: 80, border: '1px solid black'}}>
-    //   <div>
-    //     <span>Text</span>
-    //   </div>
-    //   <div>
-    //     <label>
-    //       Text:
-    //       <input
-    //         type="text"
-    //         value={currText}
-    //         onChange={handleTextChange}
-    //       />
-    //     </label>
-    //   </div>
-    //   <Handle
-    //     type="source"
-    //     position={Position.Right}
-    //     id={`${id}-output`}
-    //   />
-    // </div>
+    const dynamicWidth = Math.min(baseWidth + text.length * 0.15, 420);
+    const dynamicHeight = Math.min(baseHeight + text.length * 0.25, 320);
 
-    <BaseNode
-      title="Text"
-      width={dynamicWidth}
-      height={dynamicHeight}
-      // handles={[
-      //     ...variables.map((v, i) => ({
-      //         type: 'target',
-      //         position: Position.Left,
-      //         id: `${id}-${v}`,
-      //         style: { top: `${(i + 1) * 30}px` },
-      //     })),
-      //     {
-      //         type: 'source',
-      //         position: Position.Right,
-      //         id: `${id}-output`,
-      //     },
-      // ]}
-      handles={[
-        {
-          type: "target",
-          position: Position.Left,
-          id: `${id}-input`, 
-          style: { top: "50%" },
-        },
-
+    const handles = [
         ...variables.map((v, i) => ({
-          type: "target",
-          position: Position.Left,
-          id: `${id}-${v}`,
-          style: { top: `${(i + 1) * 30}px` },
+            type: 'target',
+            position: Position.Left,
+            id: `${id}-${v}`,
+            style: {
+                top: `${(i + 1) * (dynamicHeight / (variables.length + 1))}px`
+            }
         })),
-
         {
-          type: "source",
-          position: Position.Right,
-          id: `${id}-response`,
-        },
-      ]}
-    >
-      <div className="flex flex-col text-sm gap-1">
-        <label className="text-gray-700 font-medium">Text:</label>
-        <textarea
-          className="w-full rounded-md border border-gray-300 p-2 text-gray-800 focus:outline-none focus:ring-2 focus:ring-sky-400 transition-all duration-400 ease-in-out resize-none text-sm"
-          value={currText}
-          onChange={(e) => setCurrText(e.target.value)}
-          rows={4}
-        />
-      </div>
+            type: 'source',
+            position: Position.Right,
+            id: `${id}-output`
+        }
+    ];
 
-      {/* <label> Text:
+    return (
+        <BaseNode
+            title="Text"
+            width={dynamicWidth}
+            height={dynamicHeight}
+            handles={handles}
+        >
+            <div className="flex flex-col gap-1 text-sm">
+                <label className="text-gray-700 font-medium">
+                    Text:
+                </label>
+
                 <textarea
-                    value={currText}
-                    onChange={(e) => setCurrText(e.target.value)}
-                    rows={4}
-                    style={{ width: '100%', resize: 'none' }}
+                    ref={textareaRef}
+                    value={text}
+                    onChange={(e) => setText(e.target.value)}
+                    className="w-full rounded-md border border-gray-300 p-2 text-gray-800 focus:outline-none focus:ring-2 focus:ring-sky-400 resize-none transition-all duration-200"
+                    placeholder="Type text with {{variables}}"
                 />
-            </label> */}
-    </BaseNode>
-  );
+            </div>
+        </BaseNode>
+    );
 };

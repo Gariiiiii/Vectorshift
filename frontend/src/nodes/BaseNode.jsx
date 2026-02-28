@@ -1,36 +1,43 @@
+
 import { motion } from 'framer-motion';
 import { Handle } from 'reactflow';
 
+const variantStyles = {
+  input: "border-emerald-400 bg-emerald-50",
+  process: "border-sky-400 bg-sky-50",
+  output: "border-violet-400 bg-violet-50",
+  utility: "border-amber-400 bg-amber-50"
+};
+
 export default function BaseNode({
   title,
+  variant = "process",
   width = 220,
-  height = 'auto',
   handles = [],
   children,
 }) {
   return (
     <motion.div
-      className="bg-white border border-gray-300 shadow-lg rounded-xl p-4 text-sm"
-      initial={{ scale: 0.95, opacity: 0 }}
+      className={`rounded-2xl shadow-md border-2 p-4 text-sm font-medium transition-all duration-200 hover:shadow-lg ${variantStyles[variant]}`}
+      initial={{ scale: 0.96, opacity: 0 }}
       animate={{ scale: 1, opacity: 1 }}
-      transition={{ duration: 0.2 }}
-      style={{ width, height, position: 'relative' }}
+      style={{ width, position: "relative" }}
     >
-      {handles.map((h, index) => (
+      {handles.map((handle, index) => (
         <Handle
           key={index}
-          type={h.type}
-          position={h.position}
-          id={h.id}
-          style={{ background: '#333', ...h.style }}
+          type={handle.type}
+          position={handle.position}
+          id={handle.id}
+          style={{ background: "#374151", width: 10, height: 10, ...handle.style }}
         />
       ))}
 
-      <div className="text-lg font-semibold text-gray-800 mb-2">
+      <div className="text-base font-semibold text-gray-800 mb-2">
         {title}
       </div>
 
-      <div className="space-y-2">{children}</div>
+      {children}
     </motion.div>
   );
 }

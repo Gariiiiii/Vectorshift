@@ -4,6 +4,7 @@ import { Position } from 'reactflow';
 export const DelayNode = ({ id }) => (
   <BaseNode
     title="Delay"
+    variant="utility"
     handles={[
       { type: 'target', position: Position.Left, id: `${id}-input` },
       { type: 'source', position: Position.Right, id: `${id}-output` },

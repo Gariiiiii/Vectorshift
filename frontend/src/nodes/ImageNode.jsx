@@ -4,6 +4,7 @@ import { Position } from 'reactflow';
 export const ImageNode = ({ id }) => (
     <BaseNode
         title="Image"
+        variant="process"
         handles={[
             { type: 'target', position: Position.Left, id: `${id}-in` },
             { type: 'source', position: Position.Right, id: `${id}-out` }

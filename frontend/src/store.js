@@ -35,11 +35,22 @@ export const useStore = create((set, get) => ({
         edges: applyEdgeChanges(changes, get().edges),
       });
     },
+    // onConnect: (connection) => {
+    //   set({
+    //     edges: addEdge({...connection, type: 'smoothstep', animated: true, markerEnd: {type: MarkerType.Arrow, height: '20px', width: '20px'}}, get().edges),
+    //   });
+    // },
     onConnect: (connection) => {
-      set({
-        edges: addEdge({...connection, type: 'smoothstep', animated: true, markerEnd: {type: MarkerType.Arrow, height: '20px', width: '20px'}}, get().edges),
-      });
-    },
+  set({
+    edges: addEdge({
+      ...connection,
+      type: 'smoothstep',
+      animated: true,
+      style: { stroke: '#64748b', strokeWidth: 2 },
+      markerEnd: { type: MarkerType.ArrowClosed },
+    }, get().edges),
+  });
+},
     updateNodeField: (nodeId, fieldName, fieldValue) => {
       set({
         nodes: get().nodes.map((node) => {
